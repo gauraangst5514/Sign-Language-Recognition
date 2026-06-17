@@ -43,14 +43,10 @@ classifier.compile(optimizer = 'adam', loss = 'binary_crossentropy', metrics = [
 
 # Part 2 - Fitting the CNN to the images
 
-from keras.preprocessing.image import ImageDataGenerator
+# Import preprocessing module
+from preprocessing import augment_data, test_data_generator
 
-train_datagen = ImageDataGenerator(rescale = 1./255,
-                                   shear_range = 0.2,
-                                   zoom_range = 0.2,
-                                   horizontal_flip = True)
-
-test_datagen = ImageDataGenerator(rescale = 1./255)
+test_datagen = test_data_generator()
 
 training_set = train_datagen.flow_from_directory('test_dataset/training_set',
                                                  target_size = (64, 64),
