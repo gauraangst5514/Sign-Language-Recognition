@@ -1,4 +1,5 @@
 import cv2
+import argparse
 import numpy as np
 from keras.models import load_model
 from skimage.transform import resize, pyramid_reduce
@@ -23,10 +24,11 @@ def keras_process_image(img):
     
     image_x = 28
     image_y = 28
-    img = cv2.resize(img, (1,28,28), interpolation = cv2.INTER_AREA)
+    img = cv2.resize(img, (1, 28, 28), interpolation = cv2.INTER_AREA)
   
     return img
  
+
 
 def crop_image(image, x, y, width, height):
     return image[y:y + height, x:x + width]
@@ -34,16 +36,28 @@ def crop_image(image, x, y, width, height):
 def main():
     l = []
     
+    # Parse command line arguments
+    parser = argparse.ArgumentParser(description='Real-time Sign Language Recognition using CNN')
+    parser.add_argument('--save_video', action='store_true', help='Save the annotated output to a video file')
+    parser.add_argument('--output', type=str, default='output.avi', help='Output video file path (default: output.avi)')
+    args = parser.parse_args()
+    
+    if args.save_video:
+        # Use XVID codec with 240 fps for smooth recording
+        vw = cv2.VideoWriter(args.output, cv2.VideoWriter_fourcc(*'XVID'), 240, (1280, 720))
+    else:
+        vw = None
+    
     while True:
         
         cam_capture = cv2.VideoCapture(0)
         _, image_frame = cam_capture.read()  
     # Select ROI
-        im2 = crop_image(image_frame, 300,300,300,300)
+        im2 = crop_image(image_frame, 300, 300, 300, 300)
         image_grayscale = cv2.cvtColor(im2, cv2.COLOR_BGR2GRAY)
     
-        image_grayscale_blurred = cv2.GaussianBlur(image_grayscale, (15,15), 0)
-        im3 = cv2.resize(image_grayscale_blurred, (28,28), interpolation = cv2.INTER_AREA)
+        image_grayscale_blurred = cv2.GaussianBlur(image_grayscale, (15, 15), 0)
+        im3 = cv2.resize(image_grayscale_blurred, (28, 28), interpolation = cv2.INTER_AREA)
 
 
     
@@ -62,19 +76,25 @@ def main():
  
     # Display cropped image
         cv2.rectangle(image_frame, (300, 300), (600, 600), (255, 255, 00), 3)
-        cv2.imshow("frame",image_frame)
+        cv2.imshow("frame", image_frame)
         
         
     #cv2.imshow("Image4",resized_img)
-        cv2.imshow("Image3",image_grayscale_blurred)
+        cv2.imshow("Image3", image_grayscale_blurred)
 
         if cv2.waitKey(25) & 0xFF == ord('q'):
                 cv2.destroyAllWindows()
                 break
-
+        
+        if vw is not None:
+            vw.write(image_frame)
+    
+    if vw is not None:
+        vw.release()
 
 if __name__ == '__main__':
     main()
+
 
 cam_capture.release()
 cv2.destroyAllWindows()
